@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ada Sesuatu Buat Kamu ❤️</title>
+    
+    <meta property="og:title" content="Ada Sesuatu Buat Kamu ❤️">
+    <meta property="og:description" content="Buka ini ya, please... Ada hal penting! 🥺">
+    <meta property="og:image" content="https://picsum.photos/seed/loveheart/200/200">
+    <meta property="og:type" content="website">
+
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-pink: #ffb7c5;
+            --deep-pink: #ff6b8b;
+            --soft-white: #fff0f3;
+            --text-color: #5d4037;
+            --btn-hover: #ff9eb0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--soft-white);
+            color: var(--text-color);
+            overflow: hidden; /* Mencegah scrollbar karena animasi background */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Background Container untuk Love Animation */
+        #bg-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe3e9 100%);
+        }
+
+        .heart-bg {
+            position: absolute;
+            color: rgba(255, 107, 139, 0.3);
+            font-size: 20px;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Container Utama */
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 107, 139, 0.2);
+            position: relative;
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+
+        /* Typography */
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: var(--deep-pink);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        p.subtitle {
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            color: #8d6e63;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            justify-content: center;
+            min-height: 100px; /* Space for moving button */
+        }
+
+        button {
+            padding: 12px 24px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 139, 0.3);
+            outline: none;
+            position: relative; /* Needed for absolute positioning context if needed */
+        }
+
+        .btn-primary {
+            background-color: var(--deep-pink);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #ff4770;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: var(--deep-pink);
+            border: 2px solid var(--deep-pink);
+        }
+
+        .btn-secondary:hover {
+            background-color: #fff0f3;
+        }
+
+        /* Step Transitions */
+        .step {
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Moving Button Logic */
+        .no-btn {
+            position: absolute;
+            transition: all 0.2s ease; /* Cepat pindah */
+        }
+
+        /* Final Page Styles */
+        .final-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .flower-container {
+            width: 200px;
+            height: 200px;
+            margin-bottom: 20px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .flower-container.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .flower-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+        }
+
+        .final-text {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease 1s, transform 1s ease 1s; /* Delay 1s */
+        }
+        
+        .final-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Audio Control */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+            font-size: 1.2rem;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 480px) {
+            h1 { font-size: 1.6rem; }
+            .container { padding: 1.5rem; width: 85%; }
+            .flower-container { width: 150px; height: 150px; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="music/music.mp3" type="audio/mpeg">
+        Browser kamu tidak mendukung audio.
+    </audio>
+    <div class="music-control" id="music-btn">🔇</div>
+
+    <div id="bg-container"></div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+        
+        <div id="step-0" class="step active">
+            <h1>Hai kamu… <br> iya kamu ❤️</h1>
+            <p class="subtitle">Aku punya sesuatu buat kamu… tapi jawab dulu yaa 😌</p>
+            <button class="btn-primary" onclick="nextStep(1)">Mulai 💕</button>
+        </div>
+
+        <div id="step-1" class="step">
+            <h1>Cekikikan dulu</h1>
+            <p class="subtitle" style="margin-bottom: 2rem;">Apakah kamu pacarku yang paling cantik dan paling gemes sedunia?</p>
+            <div class="btn-group">
+                <button class="btn-primary" onclick="nextStep(2)">Iya dong 😌</button>
+                <button class="btn-secondary no-btn" id="btn-no" onclick="moveButton(this)">Enggak ah</button>
+            </div>
+        </div>
+
+        <div id="step-2" class="step">
+            <h1>Cek Mood</h1>
+            <p class="subtitle">Bagaimana mood kamu hari ini?</p>
+            <div class="btn-group">
+                <button class="btn-primary" onclick="handleMood('Baik')">😊 Baik</button>
+                <button class="btn-secondary" onclick="handleMood('Biasa')">😒 Biasa aja</button>
+                <button class="btn-secondary" onclick="handleMood('Ngambek')">😤 Lagi ngambek</button>
+            </div>
+        </div>
+
+        <div id="step-2-resp" class="step">
+            <h1>🥺❤️</h1>
+            <p class="subtitle" id="mood-response-text">Gapapa, aku tetap sayang kamu kok ❤️</p>
+            <button class="btn-primary" onclick="nextStep(3)">Lanjut</button>
+        </div>
+
+        <div id="step-3" class="step">
+            <h1>Serius nih...</h1>
+            <p class="subtitle">Apakah kamu masih sayang sama aku?</p>
+            <div class="btn-group">
+                <button class="btn-primary" onclick="handleLove(true)">Masih banget ❤️</button>
+                <button class="btn-secondary" onclick="handleLove(false)">Hmmmm…</button>
+            </div>
+        </div>
+
+        <div id="step-3-resp" class="step">
+            <h1 id="love-response-title">Yeay!</h1>
+            <p class="subtitle" id="love-response-text">Aku bakal usaha bikin kamu sayang lagi ya 🥺</p>
+            <button class="btn-primary" onclick="goToFinal()">Lihat Hadiah 🎁</button>
+        </div>
+
+        <div id="step-final" class="step">
+            <div class="final-content">
+                <div class="flower-container" id="flower-box">
+                    <img src="img/bunga.webp" alt="A beautiful aesthetic rose bouquet" class="flower-img">
+                </div>
+                <div class="final-text" id="final-text-box">
+                    <h1 style="font-size: 2.2rem; margin-bottom: 10px;">Ini buat kamu 🌹</h1>
+                    <p class="subtitle">
+                        Aku minta maaf kalau ada salah… jangan ngambek lama-lama yaa. <br>
+                        Aku sayang kamu lebih dari apapun ❤️
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* --- 1. LOGIC NAVIGASI --- */
+        function nextStep(stepNumber) {
+            // Sembunyikan semua step
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            // Tampilkan step tujuan
+            document.getElementById(`step-${stepNumber}`).classList.add('active');
+            
+            // Mainkan musik jika belum berjalan (hanya di user gesture pertama)
+            const music = document.getElementById('bg-music');
+            if (music.paused) {
+                music.volume = 0.4;
+                music.play().then(() => {
+                    document.getElementById('music-btn').innerText = '🔊';
+                }).catch(e => console.log("Autoplay blocked, needs interaction"));
+            }
+        }
+
+        function goToFinal() {
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            const finalStep = document.getElementById('step-final');
+            finalStep.classList.add('active');
+
+            // Animasi Bunga
+            setTimeout(() => {
+                document.getElementById('flower-box').classList.add('show');
+            }, 300);
+
+            // Animasi Teks
+            setTimeout(() => {
+                document.getElementById('final-text-box').classList.add('show');
+                startConfetti(); // Mulai confetti
+            }, 1500);
+        }
+
+        /* --- 2. TOMBOL KABUR (STEP 1) --- */
+        function moveButton(btn) {
+            // Dapatkan ukuran window dan tombol
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const btnWidth = btn.offsetWidth;
+            const btnHeight = btn.offsetHeight;
+
+            // Hitung posisi acak (dengan padding agar tidak keluar layar)
+            const newX = Math.random() * (windowWidth - btnWidth - 40) + 20;
+            const newY = Math.random() * (windowHeight - btnHeight - 40) + 20;
+
+            // Ubah posisi tombol menggunakan Fixed agar bisa kemana saja
+            btn.style.position = 'fixed';
+            btn.style.left = `${newX}px`;
+            btn.style.top = `${newY}px`;
+            
+            // Ubah warna sedikit biar panik
+            btn.style.backgroundColor = '#ffcdd2';
+        }
+
+        /* --- 3. HANDLER MOOD (STEP 2) --- */
+        function handleMood(mood) {
+            const responseText = document.getElementById('mood-response-text');
+            
+            if (mood === 'Ngambek') {
+                responseText.innerText = "Aduh jangan ngambek dong... maafin aku ya? 🥺❤️";
+            } else if (mood === 'Biasa') {
+                responseText.innerText = "Oh gitu... semoga harimu makin menyenangkan ya! 😊❤️";
+            } else {
+                responseText.innerText = "Wah senangnya dengarnya! Semoga harimu selalu bagus! ✨";
+            }
+            
+            nextStep('2-resp');
+        }
+
+        /* --- 4. HANDLER SAYANG (STEP 3) --- */
+        function handleLove(isStillLove) {
+            const title = document.getElementById('love-response-title');
+            const text = document.getElementById('love-response-text');
+
+            if (isStillLove) {
+                title.innerText = "I Love You Too! ❤️";
+                text.innerText = "Aku bersyukur banget punya kamu. Jangan pernah berubah ya!";
+            } else {
+                title.innerText = "Huhu 🥺";
+                text.innerText = "Aku bakal usaha bikin kamu sayang lagi ya... Aku janji akan lebih baik!";
+            }
+            
+            nextStep('3-resp');
+        }
+
+        /* --- 5. MUSIC CONTROL --- */
+        const musicBtn = document.getElementById('music-btn');
+        const bgMusic = document.getElementById('bg-music');
+
+        musicBtn.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicBtn.innerText = '🔊';
+            } else {
+                bgMusic.pause();
+                musicBtn.innerText = '🔇';
+            }
+        });
+
+        /* --- 6. BACKGROUND FALLING HEARTS --- */
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerHTML = '❤️'; // Bisa diganti 💖, 💕, dsb
+            
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 2 + 3 + 's'; // 3-5 detik
+            heart.style.fontSize = Math.random() * 10 + 10 + 'px';
+            
+            document.getElementById('bg-container').appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+
+        setInterval(createHeart, 300);
+
+        /* --- 7. SIMPLE CONFETTI (Canvas) --- */
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const pieces = [];
+            const colors = ['#ff0a54', '#ff477e', '#ff7096', '#ff85a1', '#fbb1bd', '#f9bec7'];
+
+            for (let i = 0; i < 100; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 10 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speed: Math.random() * 3 + 2,
+                    angle: Math.random() * 360
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    ctx.fillStyle = p.color;
+                    ctx.save();
+                    ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+                    ctx.rotate(p.angle * Math.PI / 180);
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+
+                    p.y += p.speed;
+                    p.angle += 2;
+
+                    if (p.y > canvas.height) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Resize canvas on window resize
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+    </script>
+</body>
+</html>
